@@ -419,6 +419,21 @@ class SqliteTimelineRepository
       a.cancelledAt == b.cancelledAt &&
       a.createdAt == b.createdAt;
 
+  /// A recurrence slot is immutable once materialized. Idempotent retries may
+  /// supply a different generated row ID or creation timestamp, but they must
+  /// not silently reuse the slot for a different scheduled instant, timezone,
+  /// or captured template version.
+  bool _sameOccurrenceSlot(
+    TimelineSubjectOccurrence existing,
+    TimelineSubjectOccurrence candidate,
+  ) =>
+      existing.subjectId == candidate.subjectId &&
+      existing.slotKey == candidate.slotKey &&
+      existing.templateVersion == candidate.templateVersion &&
+      existing.scheduledAt == candidate.scheduledAt &&
+      existing.scheduledAtHasTime == candidate.scheduledAtHasTime &&
+      existing.timeZoneId == candidate.timeZoneId;
+
   TimelineSubjectOccurrence _normalizeOccurrenceInstants(
     TimelineSubjectOccurrence occurrence,
   ) =>
@@ -1989,7 +2004,16 @@ class SqliteTimelineRepository
             value.subjectId == occurrence.subjectId &&
             value.slotKey == occurrence.slotKey,
       );
-      if (existingSlot.isNotEmpty) return existingSlot.single;
+      if (existingSlot.isNotEmpty) {
+        final existing = existingSlot.single;
+        if (!_sameOccurrenceSlot(existing, normalized)) {
+          throw StateError(
+            'Occurrence slot identity conflict for '
+            '${occurrence.subjectId}/${occurrence.slotKey}.',
+          );
+        }
+        return existing;
+      }
       if (store.occurrences.any((value) => value.id == occurrence.id)) {
         throw StateError('Occurrence ID already exists: ${occurrence.id}');
       }
