@@ -131,7 +131,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final activitiesTitle = find.text('خط زمانی پیگیری‌ها');
+    final activitiesTitle = find.text('خط زمانی فعالیت‌ها');
     await tester.ensureVisible(activitiesTitle);
     await tester.tap(activitiesTitle);
     await tester.pumpAndSettle();

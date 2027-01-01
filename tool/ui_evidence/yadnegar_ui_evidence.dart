@@ -534,7 +534,7 @@ void main() {
       findsOneWidget,
     );
     await tester.pumpAndSettle();
-    final activitiesTitle = find.text('خط زمانی پیگیری‌ها');
+    final activitiesTitle = find.text('خط زمانی فعالیت‌ها');
     await tester.ensureVisible(activitiesTitle);
     await tester.tap(activitiesTitle);
     await tester.pumpAndSettle();
@@ -560,7 +560,7 @@ void main() {
     );
     expect(
         find.byKey(const Key('tracked-subject-detail-title')), findsOneWidget);
-    expect(find.text('خط زمانی پیگیری‌ها'), findsOneWidget);
+    expect(find.text('خط زمانی فعالیت‌ها'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(
