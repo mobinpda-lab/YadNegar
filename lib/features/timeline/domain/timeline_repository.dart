@@ -107,6 +107,13 @@ abstract interface class SubjectOccurrenceTimelineRepository
   );
 }
 
+/// Optional atomic creation of multiple independent Timeline entries.
+/// Implementations must commit every entry together or leave storage unchanged.
+abstract interface class AtomicTimelinePairRepository
+    implements TimelineRepository {
+  Future<void> upsertPair(TimelineItem first, TimelineItem second);
+}
+
 abstract interface class TimelineRepository {
   Future<void> upsert(TimelineItem item);
 
