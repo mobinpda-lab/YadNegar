@@ -419,6 +419,25 @@ class SqliteTimelineRepository
       a.cancelledAt == b.cancelledAt &&
       a.createdAt == b.createdAt;
 
+  TimelineSubjectOccurrence _normalizeOccurrenceInstants(
+    TimelineSubjectOccurrence occurrence,
+  ) =>
+      TimelineSubjectOccurrence(
+        id: occurrence.id,
+        subjectId: occurrence.subjectId,
+        slotKey: occurrence.slotKey,
+        templateVersion: occurrence.templateVersion,
+        scheduledAt: occurrence.scheduledAt,
+        scheduledAtHasTime: occurrence.scheduledAtHasTime,
+        timeZoneId: occurrence.timeZoneId,
+        status: occurrence.status,
+        startedAt: occurrence.startedAt?.toUtc(),
+        completedAt: occurrence.completedAt?.toUtc(),
+        missedAt: occurrence.missedAt?.toUtc(),
+        cancelledAt: occurrence.cancelledAt?.toUtc(),
+        createdAt: occurrence.createdAt.toUtc(),
+      );
+
   Map<String, Object?> _occurrenceToRow(
     TimelineSubjectOccurrence occurrence,
   ) =>
@@ -434,11 +453,11 @@ class SqliteTimelineRepository
         'scheduled_at_has_time': occurrence.scheduledAtHasTime ? 1 : 0,
         'time_zone_id': occurrence.timeZoneId,
         'status': occurrence.status.name,
-        'started_at': occurrence.startedAt?.toIso8601String(),
-        'completed_at': occurrence.completedAt?.toIso8601String(),
-        'missed_at': occurrence.missedAt?.toIso8601String(),
-        'cancelled_at': occurrence.cancelledAt?.toIso8601String(),
-        'created_at': occurrence.createdAt.toIso8601String(),
+        'started_at': occurrence.startedAt?.toUtc().toIso8601String(),
+        'completed_at': occurrence.completedAt?.toUtc().toIso8601String(),
+        'missed_at': occurrence.missedAt?.toUtc().toIso8601String(),
+        'cancelled_at': occurrence.cancelledAt?.toUtc().toIso8601String(),
+        'created_at': occurrence.createdAt.toUtc().toIso8601String(),
       };
 
   TimelineSubjectOccurrence _occurrenceFromRow(Map<String, Object?> row) =>
@@ -456,11 +475,11 @@ class SqliteTimelineRepository
             'Unknown occurrence status: ${row['status']}',
           ),
         ),
-        startedAt: _parseDate(row['started_at']),
-        completedAt: _parseDate(row['completed_at']),
-        missedAt: _parseDate(row['missed_at']),
-        cancelledAt: _parseDate(row['cancelled_at']),
-        createdAt: DateTime.parse(row['created_at']! as String),
+        startedAt: _parseDate(row['started_at'])?.toUtc(),
+        completedAt: _parseDate(row['completed_at'])?.toUtc(),
+        missedAt: _parseDate(row['missed_at'])?.toUtc(),
+        cancelledAt: _parseDate(row['cancelled_at'])?.toUtc(),
+        createdAt: DateTime.parse(row['created_at']! as String).toUtc(),
       );
 
   bool _sameChecklistItem(
@@ -1952,8 +1971,9 @@ class SqliteTimelineRepository
   @override
   Future<TimelineSubjectOccurrence> materializeOccurrence(
     TimelineSubjectOccurrence occurrence,
-  ) =>
-      _mutate((txn, store) async {
+  ) {
+    final normalized = _normalizeOccurrenceInstants(occurrence);
+    return _mutate((txn, store) async {
         final subject = store.items.where(
           (item) => item.id == occurrence.subjectId,
         );
@@ -1973,9 +1993,10 @@ class SqliteTimelineRepository
         if (store.occurrences.any((value) => value.id == occurrence.id)) {
           throw StateError('Occurrence ID already exists: ${occurrence.id}');
         }
-        store.occurrences.add(occurrence);
-        return occurrence;
+        store.occurrences.add(normalized);
+        return normalized;
       });
+  }
 
   @override
   Future<TimelineSubjectOccurrence?> findOccurrenceById(String id) =>
@@ -1999,8 +2020,9 @@ class SqliteTimelineRepository
   @override
   Future<TimelineSubjectOccurrence> updateOccurrence(
     TimelineSubjectOccurrence occurrence,
-  ) =>
-      _mutate((txn, store) async {
+  ) {
+    final normalized = _normalizeOccurrenceInstants(occurrence);
+    return _mutate((txn, store) async {
         final index = store.occurrences.indexWhere(
           (value) => value.id == occurrence.id,
         );
@@ -2008,17 +2030,18 @@ class SqliteTimelineRepository
           throw StateError('Occurrence was not found: ${occurrence.id}');
         }
         final previous = store.occurrences[index];
-        if (previous.subjectId != occurrence.subjectId ||
-            previous.slotKey != occurrence.slotKey ||
-            previous.createdAt != occurrence.createdAt ||
-            previous.templateVersion != occurrence.templateVersion) {
+        if (previous.subjectId != normalized.subjectId ||
+            previous.slotKey != normalized.slotKey ||
+            previous.createdAt != normalized.createdAt ||
+            previous.templateVersion != normalized.templateVersion) {
           throw const FormatException(
             'Occurrence updates cannot change immutable identity or snapshot version.',
           );
         }
-        store.occurrences[index] = occurrence;
-        return occurrence;
+        store.occurrences[index] = normalized;
+        return normalized;
       });
+  }
 
   @override
   Future<List<TimelineChecklistItem>> listChecklistItems(
