@@ -622,8 +622,8 @@ void main() {
         find.byKey(const Key('tracked-subject-next-action')),
         findsOneWidget,
       );
-      expect(find.text('یادآور مستقل'), findsNothing);
-      expect(find.text('یادآور تماس هم‌زمان'), findsNothing);
+      expect(find.text('یادآور مستقل'), findsOneWidget);
+      expect(find.text('یادآور تماس هم‌زمان'), findsOneWidget);
       expect(find.text('یادآور دورتر'), findsNothing);
 
       await tester.tap(activitiesTile);
@@ -652,8 +652,8 @@ void main() {
           findsOneWidget);
       expect(find.byKey(const Key('follow-up-projection-reminder-later')),
           findsOneWidget);
-      expect(find.text('یادآور مستقل'), findsOneWidget);
-      expect(find.text('یادآور تماس هم‌زمان'), findsOneWidget);
+      expect(find.text('یادآور مستقل'), findsNWidgets(2));
+      expect(find.text('یادآور تماس هم‌زمان'), findsNWidgets(2));
       expect(find.text('یادآور دورتر'), findsOneWidget);
 
       final plannedAt = futureAction.scheduledAt;

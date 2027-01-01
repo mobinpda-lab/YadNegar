@@ -556,6 +556,14 @@ void main() {
       findsOneWidget,
     );
     await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('tracked-subject-reminder-summary-group')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-next-action-summary-group')),
+      findsOneWidget,
+    );
     _expectNoFocusedControl('Subject detail initial viewport');
     await expectLater(
       find.byType(Scaffold),
@@ -1521,6 +1529,14 @@ void main() {
                 .element(find.byKey(const Key('tracked-subject-detail-title'))))
             .brightness,
         Brightness.dark);
+    expect(
+      find.byKey(const Key('tracked-subject-reminder-summary-group')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('tracked-subject-next-action-summary-group')),
+      findsOneWidget,
+    );
     _expectNoFocusedControl('Subject detail dark initial viewport');
     await expectLater(
       find.byType(Scaffold),
@@ -1531,7 +1547,7 @@ void main() {
       find.byKey(const PageStorageKey<String>('tracked-subject-activities')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsOneWidget);
+    expect(find.text('نسخه اصلاح‌شده دریافت شد'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(Scaffold),

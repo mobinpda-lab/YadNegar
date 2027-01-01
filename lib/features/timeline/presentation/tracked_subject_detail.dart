@@ -1872,6 +1872,14 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             now: now,
             parentId: _subject.id,
           );
+    final nearestReminders = rootType == TrackedSubjectType.medicationReminder
+        ? const <TimelineItem>[]
+        : nearestActiveTimelineReminders(
+            _followUps,
+            now: now,
+            nextOccurrence: _previewReminderOccurrence,
+            parentId: _subject.id,
+          );
     final medicationReminderEntries = _followUps
         .where((item) => item.isMedicationConsumptionReminder)
         .toList(growable: false);
@@ -1919,6 +1927,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
     }
 
     final actionRows = <Widget>[];
+    final nextActionRows = <Widget>[];
     actionRows.add(
       YadNegarActionRow<String>(
         id: 'tracked-subject-start-date',
@@ -2176,27 +2185,32 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
 
     if (rootType != TrackedSubjectType.medicationReminder) {
       if (nearestActions.isNotEmpty) {
-        final nearest = nearestActions.first;
-        actionRows.add(
-          YadNegarActionRow<String>(
-            id: 'tracked-subject-next-action',
-            title: 'اقدام بعدی',
-            icon: Icons.event_available_outlined,
-            emptyLabel: 'اقدام بعدی ثبت نشده',
-            value: nearestActions.map((action) => action.text).join('، '),
-            subtitle: nearest.plannedAt == null
-                ? null
-                : nearest.plannedAtHasTime
-                    ? widget.dateTimeFormatter
-                        .formatFullDateTime(nearest.plannedAt!)
-                    : widget.dateTimeFormatter.formatDate(nearest.plannedAt!),
-            presets: const <YadNegarActionPreset<String>>[],
-            onPresetSelected: (_) {},
-            includeCustomAction: false,
-            readOnly: true,
-            valueKey: const Key('tracked-subject-next-action'),
-          ),
-        );
+        for (var index = 0; index < nearestActions.length; index++) {
+          final action = nearestActions[index];
+          final plannedAt = action.plannedAt!;
+          nextActionRows.add(
+            YadNegarActionRow<String>(
+              id: 'tracked-subject-next-action-${action.id}',
+              title: 'اقدام بعدی',
+              icon: Icons.event_available_outlined,
+              emptyLabel: 'اقدام بعدی ثبت نشده',
+              value: action.text,
+              subtitle: action.plannedAtHasTime
+                  ? widget.dateTimeFormatter.formatFullDateTime(plannedAt)
+                  : widget.dateTimeFormatter.formatDate(plannedAt),
+              subtitleKey: Key(
+                'tracked-subject-next-action-time-${action.id}',
+              ),
+              presets: const <YadNegarActionPreset<String>>[],
+              onPresetSelected: (_) {},
+              includeCustomAction: false,
+              readOnly: true,
+              valueKey: index == 0
+                  ? const Key('tracked-subject-next-action')
+                  : Key('tracked-subject-next-action-${action.id}'),
+            ),
+          );
+        }
       } else {
         final nextActionPresets = buildYadNegarDatePresets(
           now: now,
@@ -2204,7 +2218,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           hasTime: nextActionAt != null && _subject.nextActionAtHasTime,
           firstWeekday: CalendarWeekStartScope.of(context),
         );
-        actionRows.add(
+        nextActionRows.add(
           KeyedSubtree(
             key: const Key('tracked-subject-next-action-presets'),
             child: YadNegarActionRow<YadNegarDateTimePreset>(
@@ -2260,6 +2274,55 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
           : Icons.info_outline_rounded,
       rows: actionRows,
     );
+    final reminderSummaryRows = <Widget>[];
+    for (final reminder in nearestReminders) {
+      final occurrence = _previewReminderOccurrence(reminder);
+      if (occurrence == null) continue;
+      reminderSummaryRows.add(
+        YadNegarActionRow<String>(
+          id: 'tracked-subject-reminder-summary-${reminder.id}',
+          title: 'یادآور',
+          icon: Icons.notifications_outlined,
+          emptyLabel: 'یادآور',
+          value: reminder.text,
+          subtitle: occurrence.hasTime
+              ? widget.dateTimeFormatter
+                  .formatFullDateTime(occurrence.scheduledAt)
+              : widget.dateTimeFormatter.formatDate(occurrence.scheduledAt),
+          subtitleKey: Key(
+            'tracked-subject-reminder-summary-time-${reminder.id}',
+          ),
+          presets: const <YadNegarActionPreset<String>>[],
+          onPresetSelected: (_) {},
+          includeCustomAction: false,
+          readOnly: true,
+          valueKey: Key(
+            'tracked-subject-reminder-summary-${reminder.id}',
+          ),
+        ),
+      );
+    }
+    final summaryGroups = <YadNegarActionGroup>[metadataGroup];
+    if (reminderSummaryRows.isNotEmpty) {
+      summaryGroups.add(
+        YadNegarActionGroup(
+          key: const Key('tracked-subject-reminder-summary-group'),
+          title: 'یادآور بعدی',
+          icon: Icons.notifications_outlined,
+          rows: reminderSummaryRows,
+        ),
+      );
+    }
+    if (nextActionRows.isNotEmpty) {
+      summaryGroups.add(
+        YadNegarActionGroup(
+          key: const Key('tracked-subject-next-action-summary-group'),
+          title: 'اقدام بعدی',
+          icon: Icons.event_available_outlined,
+          rows: nextActionRows,
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('جزئیات موضوع',
@@ -2443,7 +2506,7 @@ class _TrackedSubjectDetailState extends State<TrackedSubjectDetail> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: YadNegarGroupedActionList(
-                groups: [metadataGroup],
+                groups: summaryGroups,
               ),
             ),
             if (_subject.rootSubjectType ==
